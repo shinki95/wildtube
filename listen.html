@@ -163,23 +163,27 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;paddi
   .og{grid-template-columns:repeat(4,1fr)}
 }
 
-/* 가벼운 모드: 글은 바로 보이게, 스크롤 고정·글 등장 움직임 없음 */
-.lite .stage{height:auto;overflow:visible;perspective:none;padding:calc(env(safe-area-inset-top) + 64px) 22px 44px}
-.lite .layer,.lite .st,.lite .tx,.lite .sent,.lite .ctop,.lite .ctit,.lite .cap3,.lite .hero-t{position:static;opacity:1!important;transform:none!important;pointer-events:auto;left:auto;right:auto;top:auto;bottom:auto}
-.lite .objw,.lite .macro,.lite .cap2,.lite .qm,.lite .ch-n,.lite .ovin,.lite .skip{display:none}
-.lite .hero-t{text-align:left;padding:2svh 0 8px}
-.lite .st p,.lite .tx p,.lite .sent p{font:400 19px/1.7 var(--kr);max-width:34em}
-.lite .st,.lite .tx,.lite .sent{margin-top:16px}
+/* 가벼운 모드: 소개 장면 움직임은 그대로, 평단·대목·정리는 글이 바로 보이게(고정·등장 움직임 없음) */
+.lite .tstage,.lite .cstage,.lite .ostage{height:auto;overflow:visible;perspective:none;padding:calc(env(safe-area-inset-top) + 64px) 22px 44px}
+.lite .tx,.lite .sent,.lite .ctop,.lite .ctit{position:static;opacity:1!important;transform:none!important;pointer-events:auto;left:auto;right:auto;top:auto;bottom:auto}
+.lite .qm,.lite .ch-n,.lite .ovin{display:none}
+.lite .tx p,.lite .sent p{font:400 19px/1.7 var(--kr);max-width:34em}
+.lite .tx,.lite .sent{margin-top:16px}
 .lite .tx h4,.lite .sent.pt h4{margin-top:8px}
 .lite .tx .who{font-size:30px;margin-top:22px}
-.lite .cap3 p{font:700 22px/1.4 var(--kr);margin:26px 0 0;text-align:left}
-.lite .shelfS{position:static;opacity:1;margin:26px -22px -44px;padding:30px 22px 34px;display:block}
-.lite .shelfS .rrow{transform:none!important}
 .lite .ctit h2{font-size:clamp(26px,7vw,40px)}
 .lite .sframe{position:static;height:auto;margin-top:22px;perspective:none;overflow:visible}
 .lite .sheet{position:static;transform:none!important;opacity:1!important}
 .lite .ostage .tx p{color:#f1ede6}
 .lite #crit .tx h4,.lite #outro .tx h4{display:none}.lite #crit .tx:first-of-type h4,.lite #outro .tx:first-of-type h4{display:block}
+/* 음반 다섯 줄: 폰에서 아래가 잘리지 않게 */
+.shelfS{justify-content:flex-start;padding:calc(env(safe-area-inset-top) + 58px) 20px calc(env(safe-area-inset-bottom) + 16px);overflow-y:auto}
+.shelfS h3{margin-bottom:10px}
+.rrow{padding:9px 0;gap:12px}
+.rrow .cv{width:60px;height:60px}
+.rrow .nm{font-size:21px;margin:3px 0}
+.rrow .fl{font-size:14px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (max-height:700px){.rrow{padding:7px 0}.rrow .cv{width:50px;height:50px}.rrow .nm{font-size:19px}.rrow .fl{-webkit-line-clamp:1}}
 </style>
 </head>
 <body>
@@ -261,7 +265,7 @@ function deckHTML(st,k){ return `<section class="deck" id="dk${k}"><div class="d
    <div class="after lock" id="af${k}"><h4>들은 뒤</h4><p>${esc(st.after.join(' '))}</p><button class="open" data-k="${k}">먼저 읽기</button></div></div></section>`; }
 
 /* ---------- 움직임 ---------- */
-function anim(nI,nC,nO){ if(document.body.classList.contains('lite')) return;
+function anim(nI,nC,nO){ const LITE=document.body.classList.contains('lite');
   // 표지 + 소개 + 접사 + 음반 줄
   const tl=gsap.timeline({defaults:{ease:'power2.inOut'},scrollTrigger:{trigger:'#hero',start:'top top',end:'+='+((nI+4)*75)+'%',scrub:.8,pin:true,snap:{snapTo:'labelsDirectional',duration:{min:.25,max:.8},delay:.05,ease:'power2.inOut'}}});
   const obj='#obj'; gsap.set(obj,{rotationX:58,rotationZ:-8,scale:.9,y:'6vh'});
@@ -279,6 +283,7 @@ function anim(nI,nC,nO){ if(document.body.classList.contains('lite')) return;
     .fromTo('#shelfS',{opacity:0},{opacity:1,duration:.3},m+1.55)
     .fromTo('#shelfS .rrow',{x:'110vw'},{x:0,stagger:.12,duration:.6,ease:'power3.out'},m+1.6).addLabel('sh',m+2.5).to({}, {duration:.3});
   // 글 장면(평단, 마무리)
+  if(LITE) return;
   textStage('#crit','cr',nC);
   L.steps.forEach((st,k)=>chapter(k));
   textStage('#outro','ou',nO);
