@@ -131,6 +131,8 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;paddi
 .sleeve.on{display:block}
 .sleeve>div{position:absolute;inset:0;visibility:hidden}.sleeve>div.on{visibility:visible}
 .sleeve iframe{width:100%;height:100%}
+.taphint{display:none;margin:10px 0 0;padding:12px 14px;border-radius:10px;background:#9a4a2a;color:#fff;font:600 15px/1.45 var(--sys)}
+.taphint.on{display:block}
 .after{margin-top:20px;border-top:1px solid rgba(0,0,0,.12);padding-top:14px}
 .after h4{margin:0 0 8px;font:600 11px/1 var(--sys);letter-spacing:.24em;color:var(--sub)}
 .after p{margin:0;font:17px/1.65 var(--kr)}
@@ -236,7 +238,7 @@ function deckHTML(st,k){ return `<section class="deck" id="dk${k}"><div class="d
      <svg class="arm" id="arm${k}" viewBox="0 0 60 200"><circle cx="42" cy="16" r="11" fill="#cfc8bb"/><circle cx="42" cy="16" r="4" fill="#555"/><path d="M42 16 L40 150 L22 178" stroke="#e8e2d6" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="12" y="172" width="18" height="14" rx="2" fill="#cfc8bb" transform="rotate(-30 21 179)"/></svg></div>
     <div class="ctl"><button class="pb" id="pb${k}">▶ A부터 듣기</button><div class="now" id="nw${k}"></div><div class="hintc">악보 위 진한 선이 지금 소리, 옅은 선은 다른 음반이 같은 시각에 있는 자리예요.</div></div></div>
    <div class="score2"><img id="si${k}" src="${R+st.img}" alt="악보 ${esc(st.bl)}"><canvas id="cv${k}"></canvas></div>
-   <div class="sleeve" id="sl${k}"></div>
+   <div class="taphint" id="th${k}">아이폰에서는 처음 한 번만, 아래 영상 가운데 ▶를 직접 눌러 주세요. 그다음부터는 버튼으로 바로 바뀌어요.</div><div class="sleeve" id="sl${k}"></div>
    <div class="after lock" id="af${k}"><h4>들은 뒤</h4><p>${esc(st.after.join(' '))}</p><button class="open" data-k="${k}">먼저 읽기</button></div></div></section>`; }
 
 /* ---------- 움직임 ---------- */
@@ -311,13 +313,14 @@ function pick(k,key,btn,resume){ const r=rec(key); let tRel=0;
   document.querySelectorAll(`#dk${k} .sp`).forEach(b=>b.classList.toggle('on',b.dataset.r===key));
   $('#pb'+k).textContent='❚❚ 멈춤'; $('#nw'+k).innerHTML=`<b>${r.key} ${esc(r.name)}</b> · ${esc(r.full)}`;
   players(k,()=>{ document.querySelectorAll(`#sl${k}>div`).forEach(w=>w.classList.toggle('on',w.id===`yw${k}_${key}`)); if(ok(key)) go(); else P.wait=key; }); loop();
-  clearTimeout(P.chk); P.chk=setTimeout(()=>{ if(P.k===k&&P.key===key&&P.playing){ let st=-1; try{ st=YTP[key].getPlayerState(); }catch(e){} if(st!==1&&st!==3){ $('#pb'+k).textContent='▶ 한 번 더 눌러 주세요'; P.playing=false; stopUI(k); $('#pb'+k).textContent='▶ 한 번 더 눌러 주세요'; } } },3500); }
+  clearTimeout(P.chk); P.chk=setTimeout(()=>needTap(k,key),1300); }
+function needTap(k,key){ if(!(P.k===k&&P.key===key&&P.playing)) return; let st=-1; try{ st=YTP[key].getPlayerState(); }catch(e){} if(st===1||st===3) return; const h=$('#th'+k); h.classList.add('on'); const sl=$('#sl'+k); sl.classList.add('on'); sl.scrollIntoView({behavior:'smooth',block:'center'}); $('#pb'+k).textContent='▶ 영상의 ▶를 눌러 주세요'; }
 function go(){ const r=rec(P.key), c=r.clips[P.k]; try{ YTP[P.key].seekTo(c[0]+P.t,true); YTP[P.key].playVideo(); }catch(e){} }
 function pause(){ if(P.key&&ok(P.key)) try{YTP[P.key].pauseVideo();}catch(e){} P.playing=false; stopUI(P.k); draw(P.k); }
 function stopUI(k){ if(k===null) return; $('#arm'+k).classList.remove('on'); $('#dd'+k).classList.add('stop'); $('#pb'+k).textContent='▶ 이어 듣기'; }
 function loop(){ cancelAnimationFrame(P.raf); const f=()=>{ if(!P.playing) return; const r=rec(P.key), c=r.clips[P.k];
   if(ok(P.key)){ let st=-1,cur=0; try{ st=YTP[P.key].getPlayerState(); cur=YTP[P.key].getCurrentTime(); }catch(e){}
-    if(st===1){ P.t=Math.max(0,cur-c[0]); if(cur>=c[1]-.05){ try{YTP[P.key].pauseVideo();}catch(e){} P.playing=false; P.t=0; stopUI(P.k); $('#pb'+P.k).textContent='▶ 다시 듣기'; const af=$('#af'+P.k); af.classList.remove('lock'); const o=af.querySelector('.open'); if(o) o.remove(); draw(P.k); return; } } }
+    if(st===1){ const th=$('#th'+P.k); if(th&&th.classList.contains('on')){ th.classList.remove('on'); $('#pb'+P.k).textContent='❚❚ 멈춤'; } P.t=Math.max(0,cur-c[0]); if(cur>=c[1]-.05){ try{YTP[P.key].pauseVideo();}catch(e){} P.playing=false; P.t=0; stopUI(P.k); $('#pb'+P.k).textContent='▶ 다시 듣기'; const af=$('#af'+P.k); af.classList.remove('lock'); const o=af.querySelector('.open'); if(o) o.remove(); draw(P.k); return; } } }
   draw(P.k); P.raf=requestAnimationFrame(f); }; P.raf=requestAnimationFrame(f); }
 function xy(st,pos){ const i=Math.floor(pos), f=pos-i; for(const s of st.sys||[]) for(const b of s.bars) if(b[0]===i) return {x:b[1]+f*(b[2]-b[1]),y0:s.y0,h:s.h}; return null; }
 function draw(k){ if(k===null) return; const st=L.steps[k], im=$('#si'+k), cv=$('#cv'+k); if(!im||!im.naturalWidth) return; const w=im.clientWidth,h=im.clientHeight,dpr=devicePixelRatio||1;
