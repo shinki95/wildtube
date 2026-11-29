@@ -79,8 +79,8 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;paddi
 .ctit .k2{font:600 13px/1 var(--sys);letter-spacing:.14em;color:var(--sub)}
 .ctit h2{font:700 clamp(28px,7.6vw,46px)/1.25 var(--kr);margin:10px 0 6px}
 .ctit .bl{font:600 13px/1 var(--sys);color:var(--sub)}
-.form{display:flex;height:22px;margin-top:16px;border-radius:2px;overflow:hidden;position:relative;max-width:520px}
-.form div{border-right:2px solid var(--bg);background:#d8d0c2;font:600 10px/22px var(--sys);color:#6b665e;padding-left:6px;white-space:nowrap;overflow:hidden}
+.form{display:flex;min-height:26px;margin-top:16px;border-radius:2px;overflow:hidden;position:relative;max-width:520px}
+.form div{border-right:2px solid var(--bg);background:#d8d0c2;font:600 12px/1.25 var(--sys);color:#5f5a52;padding:6px 2px 6px 5px;word-break:keep-all;overflow-wrap:anywhere;overflow:hidden}
 .form .hl{position:absolute;top:-4px;bottom:-4px;border:2px solid var(--ink);border-radius:3px;background:rgba(29,28,26,.1)}
 .sent{position:absolute;left:0;right:0;top:0;opacity:0}
 .sent p{font:clamp(20px,5.5vw,29px)/1.6 var(--kr);margin:0;max-width:20em}
@@ -90,17 +90,17 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;paddi
 .sheet{position:absolute;left:0;top:0;width:100%;transform-origin:0 0;background:#fbf8f1;box-shadow:0 30px 50px -24px rgba(40,25,10,.5)}
 .sheet img{display:block;width:100%;mix-blend-mode:multiply}
 /* 듣기 판 */
-.deck{position:relative;z-index:2;background:var(--tintbg);transition:background .8s;padding:64px 18px 46px}
+.deck{position:relative;z-index:2;background:var(--tintbg);transition:background .8s;padding:64px 16px 46px}
 .deck .dh{font:600 13px/1 var(--sys);letter-spacing:.14em;color:var(--sub);text-transform:uppercase}
 .deck .dt{font:700 22px/1.3 var(--kr);margin:8px 0 4px}
 .deck .dp{font:16px/1.55 var(--kr);color:#4e4a43;margin:0 0 16px}
-.shelf{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
-.sp{flex:none;width:86px;scroll-snap-align:start;text-align:left}
-.sp .cv{width:86px;height:86px;background-size:cover;background-position:center;border-radius:2px;box-shadow:0 10px 18px -10px rgba(0,0,0,.5);position:relative;transition:transform .3s}
-.sp .cv em{position:absolute;left:5px;top:5px;width:22px;height:22px;border-radius:50%;background:var(--rc);color:#fff;font:700 11px/22px var(--sys);text-align:center;font-style:normal}
-.sp .nm{font:600 14px/1.2 var(--sys);margin-top:6px}
+.shelf{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,96px));gap:5px;padding:10px 0 10px}
+.sp{min-width:0;min-height:44px;text-align:left}
+.sp .cv{width:100%;aspect-ratio:1;background-size:cover;background-position:center;border-radius:2px;box-shadow:0 10px 18px -10px rgba(0,0,0,.5);position:relative;transition:transform .3s}
+.sp .cv em{position:absolute;left:4px;top:4px;width:20px;height:20px;line-height:20px;border-radius:50%;background:var(--rc);color:#fff;font:700 11px/22px var(--sys);text-align:center;font-style:normal}
+.sp .nm{font:600 clamp(12px,3.35vw,14px)/1.2 var(--sys);letter-spacing:-.03em;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sp .yr{font:13px/1.2 var(--sys);color:var(--sub)}
-.sp.on .cv{transform:translateY(-6px);box-shadow:0 0 0 3px var(--tintbg),0 0 0 5px var(--rc),0 16px 22px -10px rgba(0,0,0,.5)}
+.sp.on .cv{transform:translateY(-4px);box-shadow:0 0 0 3px var(--tintbg),0 0 0 5px var(--rc),0 16px 22px -10px rgba(0,0,0,.5)}
 .tt{position:relative;display:flex;align-items:center;gap:16px;margin:14px 0 4px}
 .plinth{position:relative;width:min(56vw,300px);aspect-ratio:1.12;border-radius:14px;background:linear-gradient(145deg,#2b2926,#1a1917);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 20px 30px -18px rgba(0,0,0,.6);flex:none}
 .plat{position:absolute;left:5%;top:6%;width:80%;aspect-ratio:1;border-radius:50%;background:#0c0c0c;box-shadow:0 0 0 3px #3a3733}
@@ -109,7 +109,7 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;paddi
 .plat .lab b{font:700 15px/1 var(--sys)}
 .plat .lab span{font:600 9px/1.2 var(--sys);letter-spacing:.06em;margin-top:3px;max-width:80%}
 .plat .lab::after{content:"";position:absolute;width:7%;aspect-ratio:1;border-radius:50%;background:#ddd}
-.arm{position:absolute;right:4%;top:6%;width:22%;height:78%;transform-origin:70% 8%;transform:rotate(-24deg);transition:transform .7s cubic-bezier(.4,1.4,.5,1)}
+.arm{position:absolute;right:4%;top:6%;width:22%;height:78%;transform-origin:70% 8%;transform:rotate(-6deg);transition:transform .7s cubic-bezier(.4,1.4,.5,1)}
 .arm.on{transform:rotate(4deg)}
 .ctl{display:flex;flex-direction:column;gap:10px;flex:1;min-width:0}
 .pb{min-height:56px;border-radius:99px;background:var(--ink);color:#fff;font:600 16px/1 var(--sys);display:flex;align-items:center;justify-content:center;gap:8px}
@@ -272,7 +272,7 @@ function build(s){ const e=EN[SID]||[L.short,'','','#e7d3b0']; document.title=L.
 function formBar(st){ if(!L.form||!L.total) return ''; const T=L.total; const segs=L.form.map(f=>`<div style="width:${(f[2]-f[1]+1)/T*100}%">${esc(f[0])}</div>`).join('');
   const a=Math.max(1,st.rng[0]), b=Math.min(T,st.rng[1]); return `<div class="form">${segs}<span class="hl" style="left:${(a-1)/T*100}%;width:${Math.max(1.5,(b-a+1)/T*100)}%"></span></div>`; }
 function deckHTML(st,k){ return `<section class="deck" id="dk${k}"><div class="deck-in"><div class="dh">듣기 · 대목 ${k+1}</div><div class="dt">${esc(st.t)}</div><p class="dp">${k===0?'음반을 고르면 판이 턴테이블에 올라가요. 듣는 중에 다른 음반을 누르면 같은 마디에서 이어서 바뀌어요.':'듣는 중에 다른 음반을 누르면 같은 마디에서 바뀌어요.'}</p>
-   <div class="shelf">${RECS.map(r=>`<button class="sp" data-r="${r.key}" data-k="${k}" style="--rc:${r.col||'#6d5a44'}"><div class="cv" style="background-image:url(${R+r.cover})"><em>${r.key}</em></div><div class="nm">${esc(r.name)}</div><div class="yr">${yr(r.full)}</div></button>`).join('')}</div>
+   <div class="shelf" style="--n:${RECS.length}">${RECS.map(r=>`<button class="sp" data-r="${r.key}" data-k="${k}" style="--rc:${r.col||'#6d5a44'}"><div class="cv" style="background-image:url(${R+r.cover})"><em>${r.key}</em></div><div class="nm">${esc(r.name)}</div><div class="yr">${yr(r.full)}</div></button>`).join('')}</div>
    <div class="tt"><div class="plinth"><div class="plat"><div class="rec2"><div class="disc stop" id="dd${k}"></div><div class="lab" id="lb${k}"><b>—</b></div></div></div>
      <svg class="arm" id="arm${k}" viewBox="0 0 60 200"><circle cx="42" cy="16" r="11" fill="#cfc8bb"/><circle cx="42" cy="16" r="4" fill="#555"/><path d="M42 16 L40 150 L22 178" stroke="#e8e2d6" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="12" y="172" width="18" height="14" rx="2" fill="#cfc8bb" transform="rotate(-30 21 179)"/></svg></div>
     <div class="ctl"><button class="pb" id="pb${k}">▶ A부터 듣기</button><div class="now" id="nw${k}"></div><div class="hintc">악보 위 진한 선이 지금 소리, 옅은 선은 다른 음반이 같은 시각에 있는 자리예요.</div></div></div>
@@ -297,6 +297,8 @@ function anim(nI,nC,nO){ const LITE=document.body.classList.contains('lite');
   textStage('#crit','cr',nC);
   L.steps.forEach((st,k)=>chapter(k));
   textStage('#outro','ou',nO);
+  // 장면 사이(소개→평단, 정리→다른 곡): 반반에서 멈추지 않고 앞 장면 끝 또는 다음 장면 시작으로
+  ['#crit','#others'].forEach(sel=>ScrollTrigger.create({trigger:sel,start:'top bottom',end:'top top',snap:{snapTo:[0,1],directional:true,inertia:false,delay:.05,duration:{min:.25,max:.6},ease:'power2.inOut'}}));
 }
 function textStage(sel,pre,n){ const tl=gsap.timeline({defaults:{ease:'power2.inOut'},scrollTrigger:{trigger:sel,start:'top top',end:'+='+(n*70+30)+'%',scrub:.7,pin:true,snap:{snapTo:'labelsDirectional',inertia:false,duration:{min:.2,max:.7},delay:.05}}});
   gsap.set('#'+pre+'0',{opacity:1,y:0}); tl.addLabel('t0',0);
@@ -381,7 +383,7 @@ function cards(){
 /* ---------- 위치 표시 · 곡 목록 ---------- */
 function where(t){ const el=$('#ttop'); if(el.textContent!==t) el.textContent=t; }
 function wireNav(){ const N=L.steps.length;
-  const T=[['hero','소개',''],['crit','평단에서는','']]; L.steps.forEach((st,k)=>{ T.push(['ch'+k,st.t,String(k+1)]); T.push(['dk'+k,'듣기 · 음반 고르기','sub']); }); T.push(['outro','정리','']); T.push(['others','다른 곡','']);
+  const T=[['hero','소개',''],['crit','평단에서는','']]; L.steps.forEach((st,k)=>{ T.push(['ch'+k,st.t,String(k+1)]); T.push(['dk'+k,'듣기','sub']); }); T.push(['outro','정리','']); T.push(['others','다른 곡','']);
   const lab=id=>{ const m=id.match(/^(ch|dk)(\d+)$/); if(m){ const k=+m[2]; return `대목 ${k+1} · `+(m[1]==='ch'?L.steps[k].t:'듣기'); } return ({hero:'소개',crit:'평단에서는',outro:'정리',others:'다른 곡'})[id]||''; };
   $('#tocSong').textContent=L.short+' · '+(L.title||'');
   $('#tocList').innerHTML=T.map(([id,t,n])=>`<li class="${n==='sub'?'sub':''}" data-id="${id}"><a href="#${id}">${n&&n!=='sub'?`<b>${n}</b>`:(n==='sub'?'':'<b>·</b>')}<span>${esc(t)}</span></a></li>`).join('');
