@@ -182,19 +182,16 @@ html.snap{scroll-snap-type:y proximity}
 .lite .ostage .tx p{color:#f1ede6}
 .lite #crit .tx h4,.lite #outro .tx h4{display:none}.lite #crit .tx:first-of-type h4,.lite #outro .tx:first-of-type h4{display:block}
 
-/* 넘겨 보는 글 카드 (평단: 연주별, 대목: 단락별) */
-.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:18px -22px 0;padding:2px 22px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
-.car::-webkit-scrollbar{display:none}
-.card{flex:0 0 84%;scroll-snap-align:center;background:#fffdf8;border:1px solid #e3dccf;border-radius:14px;padding:18px 18px 20px;box-sizing:border-box;opacity:.4;transform:scale(.95);transition:opacity .35s ease,transform .35s ease}
-.card.act{opacity:1;transform:none}
-.card .tx,.card .sent{margin:0!important}
-.card .tx p,.card .sent p{font-size:18px!important;line-height:1.7!important}
-.card .ch{display:flex;align-items:center;gap:8px;font:600 12px/1 var(--sys);letter-spacing:.12em;color:var(--sub);margin-bottom:10px}
-.card .ch b{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;color:#fff;font:700 11px/1 var(--sys);letter-spacing:0}
-.card .who{margin:0 0 10px!important;font-size:26px!important}
-.card.pt{background:#f6efe2}
-.cnav{display:flex;align-items:center;justify-content:space-between;margin-top:10px;font:600 12px/1 var(--sys);color:#9a8f80}
-.cdots{display:flex;gap:6px}.cdots i{width:6px;height:6px;border-radius:3px;background:#cfc6b6;transition:width .25s,background .25s}.cdots i.on{background:#9a4a2a;width:18px}
+/* 위아래로 한 단락씩: 가운데 온 단락만 선명 */
+.vcard{min-height:46svh;display:flex;flex-direction:column;justify-content:center;scroll-snap-align:center;opacity:.25;transform:translateY(10px);transition:opacity .4s ease,transform .4s ease}
+.vcard.act{opacity:1;transform:none}
+.vcard .tx,.vcard .sent{margin:0!important}
+.vcard .tx p,.vcard .sent p{font-size:20px!important;line-height:1.75!important}
+.vcard .ch{display:flex;align-items:center;gap:8px;font:600 12px/1 var(--sys);letter-spacing:.12em;color:var(--sub);margin-bottom:12px}
+.vcard .ch b{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;color:#fff;font:700 11px/1 var(--sys);letter-spacing:0}
+.vcard .who{margin:0 0 12px!important;font-size:28px!important}
+
+.lite .cstage{min-height:0}
 /* 음반 다섯 줄: 폰에서 아래가 잘리지 않게 */
 .shelfS{justify-content:flex-start;padding:calc(env(safe-area-inset-top) + 58px) 20px calc(env(safe-area-inset-bottom) + 16px);overflow-y:auto}
 .shelfS h3{margin-bottom:10px}
@@ -233,7 +230,7 @@ Promise.all([fetch(R+'listen/app/data/index.json').then(r=>r.json()), fetch(R+'l
   if(ex&&ex.recs) ex.recs.forEach((r,i)=>RECS.push({key:String.fromCharCode(67+i),name:r.name,full:r.full,yt:r.yt,cover:r.cover,bt:r.bt,clips:r.clips,feel:r.feel,col:null}));
   build(s); });
 
-document.body.classList.add('lite'); document.documentElement.classList.add('snap');
+document.body.classList.add('lite');
 function build(s){ const e=EN[SID]||[L.short,'','','#e7d3b0']; document.title=L.short+' · 비교 듣기'; $('#ttop').textContent=L.short;
   const N=RECS.length; const NW=['','한','두','세','네','다섯','여섯','일곱','여덟'][N]||String(N);
   const intro=groups(L.intro.flatMap(sents),95).slice(0,4);
@@ -286,12 +283,12 @@ function deckHTML(st,k){ return `<section class="deck" id="dk${k}"><div class="d
 /* ---------- 움직임 ---------- */
 function anim(nI,nC,nO){ const LITE=document.body.classList.contains('lite');
   // 표지 + 소개 + 접사 + 음반 줄
-  const tl=gsap.timeline({defaults:{ease:'power2.inOut'},scrollTrigger:{trigger:'#hero',start:'top top',end:'+='+((nI+4)*75)+'%',scrub:.8,pin:true,snap:{snapTo:'labelsDirectional',duration:{min:.25,max:.8},delay:.05,ease:'power2.inOut'}}});
+  const tl=gsap.timeline({defaults:{ease:'power2.inOut'},scrollTrigger:{trigger:'#hero',start:'top top',end:'+='+((nI+4)*110)+'%',scrub:.8,pin:true,snap:{snapTo:'labelsDirectional',duration:{min:.25,max:.8},delay:.05,ease:'power2.inOut'}}});
   const obj='#obj'; gsap.set(obj,{rotationX:58,rotationZ:-8,scale:.9,y:'6vh'});
   gsap.to('#objw',{y:-10,duration:2.6,yoyo:true,repeat:-1,ease:'sine.inOut'});
   tl.addLabel('s0',0).to('#heroT',{y:'-22vh',opacity:0,duration:.8},0).to('#skip',{opacity:0,duration:.3},0)
     .to(obj,{x:'26vw',y:'4vh',rotationX:18,rotationZ:-28,scale:.66,duration:1},0);
-  for(let i=0;i<nI;i++){ const t=i+1; if(i>0) tl.to('#st'+(i-1),{opacity:0,y:-40,duration:.35},t-.55); tl.fromTo('#st'+i,{opacity:0,y:46},{opacity:1,y:0,duration:.45},t-.45).addLabel('i'+i,t); if(i>0) tl.to(obj,{rotationZ:-28-i*25,duration:.8},t-.6); }
+  for(let i=0;i<nI;i++){ const t=i+1; if(i>0) tl.to('#st'+(i-1),{opacity:0,y:-30,duration:.2},t-.32); tl.fromTo('#st'+i,{opacity:0,y:30},{opacity:1,y:0,duration:.22},t-.24).addLabel('i'+i,t); if(i>0) tl.to(obj,{rotationZ:-28-i*25,duration:.8},t-.6); }
   const m=nI+1; tl.to('#st'+(nI-1),{opacity:0,y:-50,duration:.35},m-.95)
     .to(obj,{x:0,y:0,rotationX:0,rotationZ:-90,scale:6,duration:.9,ease:'power3.in'},m-.95)
     .fromTo('#macro',{opacity:0,scale:1.15},{opacity:1,scale:1,duration:.4,ease:'power1.out'},m-.35).set(obj,{opacity:0},m)
@@ -378,16 +375,14 @@ function flyRecord(k,key,btn){ const r=rec(key); const src=(btn||document.queryS
   gsap.fromTo(f,{left:src.left,top:src.top,width:src.width,height:src.height,rotation:0,opacity:1},{left:dst.left,top:dst.top,width:dst.width,height:dst.height,rotation:200,duration:.7,ease:'power3.inOut',onComplete:()=>f.remove()});
   gsap.fromTo(`#dk${k} .rec2`,{scale:.86,opacity:.3},{scale:1,opacity:1,duration:.55,delay:.45,ease:'back.out(2)'}); }
 function cards(){
-  const mk=(parent,items,label)=>{ if(items.length<2) return; const car=document.createElement('div'); car.className='car'; parent.insertBefore(car,items[0].el); items.forEach(it=>{ const c=document.createElement('div'); c.className='card'+(it.cls?' '+it.cls:''); if(it.head) c.insertAdjacentHTML('beforeend',it.head); it.els.forEach(e=>c.appendChild(e)); car.appendChild(c); });
-    const nav=document.createElement('div'); nav.className='cnav'; nav.innerHTML=`<span class="cdots">${items.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</span><span>${label} · 옆으로 넘겨 보세요 ›</span>`; car.after(nav);
-    const cs=[...car.children], ds=[...nav.querySelectorAll('i')]; cs[0].classList.add('act');
-    const io=new IntersectionObserver(es=>es.forEach(en=>{ if(en.isIntersecting){ const i=cs.indexOf(en.target); cs.forEach((c,j)=>c.classList.toggle('act',j===i)); ds.forEach((d,j)=>d.classList.toggle('on',j===i)); } }),{root:car,threshold:.6}); cs.forEach(c=>io.observe(c)); };
-  // 평단: 연주별 카드
+  const vc=[];
+  const mk=(items)=>{ items.forEach(it=>{ const c=document.createElement('div'); c.className='vcard'+(it.cls?' '+it.cls:''); it.el.parentNode.insertBefore(c,it.el); if(it.head) c.insertAdjacentHTML('beforeend',it.head); it.els.forEach(e=>c.appendChild(e)); vc.push(c); }); };
   const crit=$('#crit'); if(crit){ const txs=[...crit.querySelectorAll('.tx')]; const groups=[]; txs.forEach(t=>{ const w=t.querySelector('.who'); if(w||!groups.length) groups.push({el:t,els:[],who:w?w.textContent:''}); groups[groups.length-1].els.push(t); });
     groups.forEach(g=>{ const r=RECS.find(r=>g.who&&(g.who.includes(r.name)||r.name.includes(g.who.split(' (')[0].trim()))); if(r) g.head=`<div class="ch"><b data-k="${r.key}" style="background:${r.col||'#6d5a44'}">${r.key}</b>평단에서는</div>`; g.els.forEach(t=>{ const h=t.querySelector('h4'); if(h) h.remove(); }); });
-    mk(crit,groups,'연주별'); }
-  // 대목: 단락별 카드 (+ 들어 보세요)
-  L.steps.forEach((st,k)=>{ const top=$('#ch'+k+' .ctop'); if(!top) return; const ss=[...top.querySelectorAll('.sent')]; const items=ss.map(e=>({el:e,els:[e],cls:e.classList.contains('pt')?'pt':''})); mk(top,items,'단락'); });
+    mk(groups); }
+  L.steps.forEach((st,k)=>{ const top=$('#ch'+k+' .ctop'); if(!top) return; mk([...top.querySelectorAll('.sent')].map(e=>({el:e,els:[e],cls:e.classList.contains('pt')?'pt':''}))); });
+  const io=new IntersectionObserver(es=>es.forEach(en=>en.target.classList.toggle('act',en.isIntersecting)),{rootMargin:'-32% 0px -32% 0px',threshold:0});
+  vc.forEach(c=>io.observe(c));
 }
 /* ---------- 위치 표시 · 곡 목록 ---------- */
 function where(t){ const el=$('#ttop'); if(el.textContent!==t) el.textContent=t; }
@@ -397,7 +392,7 @@ function wireNav(){ const N=L.steps.length;
   $('#tocSong').textContent=L.short+' · '+(L.title||'');
   $('#tocList').innerHTML=T.map(([id,t,n])=>`<li class="${n==='sub'?'sub':''}" data-id="${id}"><a href="#${id}">${n&&n!=='sub'?`<b>${n}</b>`:(n==='sub'?'':'<b>·</b>')}<span>${esc(t)}</span></a></li>`).join('');
   let cur='';
-  const spot=()=>{ const el=document.elementFromPoint(innerWidth/2, innerHeight*.45); const sec=el&&el.closest('section'); const id=sec?sec.id:'hero'; if(id&&id!==cur){ cur=id; where(lab(id)||L.short); document.querySelectorAll('#tocList li').forEach(li=>li.classList.toggle('cur',li.dataset.id===id)); } };
+  const spot=()=>{ const el=document.elementFromPoint(innerWidth/2, innerHeight*.45); const sec=el&&el.closest('section'); const id=sec?sec.id:'hero'; document.documentElement.classList.toggle('snap', id!=='hero'); if(id&&id!==cur){ cur=id; where(lab(id)||L.short); document.querySelectorAll('#tocList li').forEach(li=>li.classList.toggle('cur',li.dataset.id===id)); } };
   let tk=0; addEventListener('scroll',()=>{ if(tk) return; tk=requestAnimationFrame(()=>{ tk=0; spot(); }); },{passive:true}); setTimeout(spot,400);
   const goTo=id=>{ const el=document.getElementById(id); if(!el) return; const box=el.closest('.pin-spacer')||el; const y=box.getBoundingClientRect().top+scrollY; scrollTo({top:y+(id==='hero'?0:2),behavior:'instant'}); setTimeout(()=>{ ScrollTrigger.update(); spot(); },60); };
   const sheet=(el,on)=>{ el.classList.toggle('on',on); el.setAttribute('aria-hidden',on?'false':'true'); };
