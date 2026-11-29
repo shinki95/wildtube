@@ -166,7 +166,12 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;paddi
 /* 가벼운 모드: 소개 장면 움직임은 그대로, 평단·대목·정리는 글이 바로 보이게(고정·등장 움직임 없음) */
 .lite .tstage,.lite .cstage,.lite .ostage{height:auto;overflow:visible;perspective:none;padding:calc(env(safe-area-inset-top) + 64px) 22px 44px}
 .lite .tx,.lite .sent,.lite .ctop,.lite .ctit{position:static;opacity:1!important;transform:none!important;pointer-events:auto;left:auto;right:auto;top:auto;bottom:auto}
-.lite .qm,.lite .ch-n,.lite .ovin{display:none}
+.lite .qm,.lite .ovin{display:none}
+.lite .ch-n{top:calc(env(safe-area-inset-top) + 40px)}
+.lite .cstage{min-height:100svh;box-sizing:border-box;scroll-snap-align:start;scroll-margin-top:0}
+.lite .deck,.lite #crit,.lite #outro,.lite #others{scroll-snap-align:start}
+html.snap{scroll-snap-type:y proximity}
+.lite .ctop{position:relative;z-index:1}
 .lite .tx p,.lite .sent p{font:400 19px/1.7 var(--kr);max-width:34em}
 .lite .tx,.lite .sent{margin-top:16px}
 .lite .tx h4,.lite .sent.pt h4{margin-top:8px}
@@ -214,7 +219,7 @@ Promise.all([fetch(R+'listen/app/data/index.json').then(r=>r.json()), fetch(R+'l
   if(ex&&ex.recs) ex.recs.forEach((r,i)=>RECS.push({key:String.fromCharCode(67+i),name:r.name,full:r.full,yt:r.yt,cover:r.cover,bt:r.bt,clips:r.clips,feel:r.feel,col:null}));
   build(s); });
 
-document.body.classList.add('lite');
+document.body.classList.add('lite'); document.documentElement.classList.add('snap');
 function build(s){ const e=EN[SID]||[L.short,'','','#e7d3b0']; document.title=L.short+' · 비교 듣기'; $('#ttop').textContent=L.short;
   const N=RECS.length; const NW=['','한','두','세','네','다섯','여섯','일곱','여덟'][N]||String(N);
   const intro=groups(L.intro.flatMap(sents),95).slice(0,4);
@@ -316,7 +321,7 @@ function ytAPI(cb){ if(YTready) return cb(); YTq.push(cb); if(window._ytl) retur
 function players(k,cb){ if(YTk===k) return cb(); Object.values(YTP).forEach(p=>{ try{p.destroy();}catch(e){} }); YTP={}; document.querySelectorAll('.sleeve').forEach(s=>{ s.innerHTML=''; s.classList.remove('on'); });
   YTk=k; const sl=$('#sl'+k); sl.classList.add('on'); RECS.forEach(r=>{ const w=document.createElement('div'); w.id=`yw${k}_${r.key}`; const inner=document.createElement('div'); inner.id=`yp${k}_${r.key}`; w.appendChild(inner); sl.appendChild(w); });
   const fw=document.getElementById(`yw${k}_${P.k===k&&P.key?P.key:'A'}`); if(fw) fw.classList.add('on');
-  ytAPI(()=>{ RECS.forEach(r=>{ YTP[r.key]=new YT.Player(`yp${k}_${r.key}`,{width:'100%',height:'100%',videoId:r.yt,playerVars:{playsinline:1,rel:0,modestbranding:1,controls:1,start:Math.floor(r.clips[k][0])},events:{onReady:()=>{ YTP[r.key]._ok=true; if(P.wait===r.key){ P.wait=null; go(); } }}}); }); cb(); }); }
+  ytAPI(()=>{ RECS.forEach(r=>{ YTP[r.key]=new YT.Player(`yp${k}_${r.key}`,{width:'100%',height:'100%',videoId:r.yt,playerVars:{playsinline:1,rel:0,modestbranding:1,controls:1,enablejsapi:1,origin:location.origin,widget_referrer:location.href,start:Math.floor(r.clips[k][0])},events:{onReady:()=>{ YTP[r.key]._ok=true; if(P.wait===r.key){ P.wait=null; go(); } }}}); }); cb(); }); }
 const ok=key=>YTP[key]&&YTP[key]._ok;
 function rec(key){ return RECS.find(r=>r.key===key); }
 function perfPos(bt,t){ if(!bt||t<bt[0]) return null; for(let i=0;i<bt.length-1;i++) if(t<bt[i+1]) return i+(t-bt[i])/(bt[i+1]-bt[i]); return null; }
