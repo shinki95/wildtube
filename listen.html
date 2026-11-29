@@ -25,6 +25,13 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;paddi
 .home .x{width:44px;height:44px;border-radius:50%;border:1px solid #cfc6b6;background:transparent;font:400 20px/1 var(--sys);color:var(--ink);cursor:pointer}
 .home .hs{font:14px/1.5 var(--sys);color:#7a7266;margin:0 0 18px}
 .home .og{margin-top:0}
+.toc{transform:translateY(-100%)}
+.tl{list-style:none;margin:0;padding:0}
+.tl li a{display:flex;align-items:baseline;gap:12px;min-height:48px;padding:10px 4px;border-bottom:1px solid #e3dccf;text-decoration:none;color:var(--ink);font:16px/1.4 var(--kr)}
+.tl li a b{font:600 13px/1 var(--sys);color:#9a8f80;min-width:28px}
+.tl li.sub a{padding-left:44px;min-height:44px;font:14px/1.3 var(--sys);color:#6e6658}
+.tl li.cur a{color:#9a4a2a;font-weight:600}
+.tl li.cur a b{color:#9a4a2a}
 /* 장면 공통 */
 .stage{position:relative;height:100vh;height:100svh;overflow:hidden;perspective:1400px}
 .layer{position:absolute;pointer-events:none}
@@ -155,7 +162,8 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;paddi
 </style>
 </head>
 <body>
-<div class="top"><button id="homeBtn" aria-label="곡 목록 열기">☰ 곡 목록</button><span id="ttop"></span></div>
+<div class="top"><button id="homeBtn" aria-label="곡 목록 열기">☰ 곡 목록</button><button id="tocBtn" aria-label="목차 열기"><span id="ttop"></span><span aria-hidden="true">▾</span></button></div>
+<div class="home toc" id="toc" aria-hidden="true"><div class="hh"><h2>목차</h2><button class="x" id="tocX" aria-label="닫기">✕</button></div><p class="hs" id="tocSong"></p><ol class="tl" id="tocList"></ol></div>
 <div class="home" id="home" aria-hidden="true"><div class="hh"><h2>비교 듣기</h2><button class="x" id="homeX" aria-label="닫기">✕</button></div><p class="hs">같은 곡, 여러 연주. 곡을 고르면 처음부터 들어요.</p><div class="og" id="homeList"></div></div>
 <main id="app"></main>
 
@@ -325,13 +333,21 @@ function flyRecord(k,key,btn){ const r=rec(key); const src=(btn||document.queryS
 /* ---------- 위치 표시 · 곡 목록 ---------- */
 function where(t){ const el=$('#ttop'); if(el.textContent!==t) el.textContent=t; }
 function wireNav(){ const N=L.steps.length;
-  const mk=(sel,t)=>{ const el=$(sel); if(el) ScrollTrigger.create({trigger:el,start:'top 45%',end:'bottom 45%',onToggle:x=>{ if(x.isActive) where(t); }}); };
-  mk('#hero',L.short+' · 소개'); mk('#crit',L.short+' · 평단에서는');
-  L.steps.forEach((st,k)=>{ mk('#ch'+k,`대목 ${k+1}/${N} · ${st.t}`); mk('#dk'+k,`대목 ${k+1}/${N} · 듣기`); });
-  mk('#outro',L.short+' · 정리'); mk('#others','다른 곡');
-  const home=$('#home'), open=()=>{ home.classList.add('on'); home.setAttribute('aria-hidden','false'); }, close=()=>{ home.classList.remove('on'); home.setAttribute('aria-hidden','true'); };
-  $('#homeBtn').onclick=open; $('#homeX').onclick=close;
-  if(!qs.get('song')) open(); }
+  const T=[['hero','소개',''],['crit','평단에서는','']]; L.steps.forEach((st,k)=>{ T.push(['ch'+k,st.t,String(k+1).padStart(2,'0')]); T.push(['dk'+k,'듣기 · 음반 고르기','sub']); }); T.push(['outro','정리','']); T.push(['others','다른 곡','']);
+  const lab=id=>{ const m=id.match(/^(ch|dk)(\d+)$/); if(m){ const k=+m[2]; return `대목 ${k+1}/${N} · `+(m[1]==='ch'?L.steps[k].t:'듣기'); } return ({hero:'소개',crit:'평단에서는',outro:'정리',others:'다른 곡'})[id]||''; };
+  $('#tocSong').textContent=L.short+' · '+(L.title||'');
+  $('#tocList').innerHTML=T.map(([id,t,n])=>`<li class="${n==='sub'?'sub':''}" data-id="${id}"><a href="#${id}">${n&&n!=='sub'?`<b>${n}</b>`:(n==='sub'?'':'<b>·</b>')}<span>${esc(t)}</span></a></li>`).join('');
+  let cur='';
+  const spot=()=>{ const el=document.elementFromPoint(innerWidth/2, innerHeight*.45); const sec=el&&el.closest('section'); const id=sec?sec.id:'hero'; if(id&&id!==cur){ cur=id; where(lab(id)||L.short); document.querySelectorAll('#tocList li').forEach(li=>li.classList.toggle('cur',li.dataset.id===id)); } };
+  let tk=0; addEventListener('scroll',()=>{ if(tk) return; tk=requestAnimationFrame(()=>{ tk=0; spot(); }); },{passive:true}); setTimeout(spot,400);
+  const goTo=id=>{ const el=document.getElementById(id); if(!el) return; const box=el.closest('.pin-spacer')||el; const y=box.getBoundingClientRect().top+scrollY; scrollTo({top:y+(id==='hero'?0:2),behavior:'instant'}); setTimeout(()=>{ ScrollTrigger.update(); spot(); },60); };
+  const sheet=(el,on)=>{ el.classList.toggle('on',on); el.setAttribute('aria-hidden',on?'false':'true'); };
+  const home=$('#home'), toc=$('#toc');
+  $('#homeBtn').onclick=()=>{ sheet(toc,false); sheet(home,true); }; $('#homeX').onclick=()=>sheet(home,false);
+  $('#tocBtn').onclick=()=>{ sheet(home,false); sheet(toc,true); const c=toc.querySelector('li.cur'); if(c) c.scrollIntoView({block:'center'}); }; $('#tocX').onclick=()=>sheet(toc,false);
+  $('#tocList').onclick=e=>{ const a=e.target.closest('a'); if(!a) return; e.preventDefault(); sheet(toc,false); goTo(a.getAttribute('href').slice(1)); };
+  document.querySelectorAll('a.skip[href^="#"]').forEach(a=>a.onclick=e=>{ e.preventDefault(); goTo(a.getAttribute('href').slice(1)); });
+  if(!qs.get('song')) sheet(home,true); }
 </script>
 </body>
 </html>
