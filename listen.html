@@ -286,10 +286,10 @@ function deckHTML(st,k){ return `<section class="deck" id="dk${k}"><div class="d
 function anim(nI,nC,nO){ const LITE=document.body.classList.contains('lite');
   // 표지 + 소개 + 접사 + 음반 줄
   // 아래 평단 장면과 같은 방식: 한 칸 = 같은 스크롤 거리, 같은 scrub·멈춤, 글은 opacity/y만
-  const tl=gsap.timeline({defaults:{ease:'power2.inOut'},scrollTrigger:{trigger:'#hero',start:'top top',end:'+='+((nI+2)*70+30)+'%',scrub:.7,pin:true,snap:{snapTo:'labelsDirectional',inertia:false,duration:{min:.2,max:.7},delay:.05}}});
+  const tl=gsap.timeline({defaults:{ease:'power2.inOut'},scrollTrigger:{trigger:'#hero',start:'top top',end:'+='+((nI+2)*70+30)+'%',scrub:.25,pin:true,snap:{snapTo:'labelsDirectional',inertia:false,duration:{min:.12,max:.3},delay:.02}}});
   const seq=['#heroT',...[...Array(nI)].map((_,i)=>'#st'+i)];
   tl.addLabel('s0',0).to('#skip',{opacity:0,duration:.3},.3).to('#objw',{opacity:.35,duration:.45},.5);
-  for(let i=1;i<=nI;i++){ tl.to(seq[i-1],{opacity:0,y:-40,duration:.35},i-.5).fromTo(seq[i],{opacity:0,y:44},{opacity:1,y:0,duration:.45},i-.4).to('#hdisc',{rotation:-24*i,duration:.9,ease:'none'},i-.5).addLabel('i'+(i-1),i); }
+  for(let i=1;i<=nI;i++){ tl.to(seq[i-1],{opacity:0,y:-24,duration:.14},i-.92).fromTo(seq[i],{opacity:0,y:24},{opacity:1,y:0,duration:.18},i-.86).to('#hdisc',{rotation:-24*i,duration:.9,ease:'none'},i-.5).addLabel('i'+(i-1),i); }
   const m=nI+1; tl.to(seq[nI],{opacity:0,y:-40,duration:.35},m-.5).to('#objw',{opacity:0,duration:.35},m-.5)
     .fromTo('#shelfS',{opacity:0},{opacity:1,duration:.4},m-.4)
     .fromTo('#shelfS .rrow',{opacity:0,y:16},{opacity:1,y:0,stagger:.03,duration:.28},m-.4).addLabel('sh',m).to({}, {duration:.4}).addLabel('end');
@@ -301,18 +301,18 @@ function anim(nI,nC,nO){ const LITE=document.body.classList.contains('lite');
   // 장면 사이(소개→평단, 정리→다른 곡): 반반에서 멈추지 않고 앞 장면 끝 또는 다음 장면 시작으로
   ['#crit','#others'].forEach(sel=>ScrollTrigger.create({trigger:sel,start:'top bottom',end:'top top',snap:{snapTo:[0,1],directional:true,inertia:false,delay:.05,duration:{min:.25,max:.6},ease:'power2.inOut'}}));
 }
-function textStage(sel,pre,n){ const tl=gsap.timeline({defaults:{ease:'power2.inOut'},scrollTrigger:{trigger:sel,start:'top top',end:'+='+(n*70+30)+'%',scrub:.7,pin:true,snap:{snapTo:'labelsDirectional',inertia:false,duration:{min:.2,max:.7},delay:.05}}});
+function textStage(sel,pre,n){ const tl=gsap.timeline({defaults:{ease:'power2.inOut'},scrollTrigger:{trigger:sel,start:'top top',end:'+='+(n*70+30)+'%',scrub:.25,pin:true,snap:{snapTo:'labelsDirectional',inertia:false,duration:{min:.12,max:.3},delay:.02}}});
   gsap.set('#'+pre+'0',{opacity:1,y:0}); tl.addLabel('t0',0);
-  for(let i=1;i<n;i++){ tl.to('#'+pre+(i-1),{opacity:0,y:-40,duration:.35},i-.5); tl.fromTo('#'+pre+i,{opacity:0,y:44},{opacity:1,y:0,duration:.45},i-.4).addLabel('t'+i,i); }
+  for(let i=1;i<n;i++){ tl.to('#'+pre+(i-1),{opacity:0,y:-24,duration:.14},i-.92); tl.fromTo('#'+pre+i,{opacity:0,y:24},{opacity:1,y:0,duration:.18},i-.86).addLabel('t'+i,i); }
   tl.to({}, {duration:.4}).addLabel('end'); }
 function hlBox(st){ let x0=1e9,x1=-1,y0=1e9,y1=-1; (st.sys||[]).forEach(s=>s.bars.forEach(b=>{ if(b[0]>=st.rng[0]&&b[0]<=st.rng[1]){ x0=Math.min(x0,b[1]); x1=Math.max(x1,b[2]); y0=Math.min(y0,s.y0); y1=Math.max(y1,s.y0+s.h); } }));
   if(x1<0) return [0,0,st.W,st.H]; return [x0,y0,x1-x0,y1-y0]; }
 function chapter(k){ const ex=document.querySelectorAll(`#ch${k} .sent:not(.pt)`).length, n=ex+2;
-  const tl=gsap.timeline({defaults:{ease:'power2.inOut'},scrollTrigger:{trigger:'#ch'+k,start:'top top',end:'+='+((n-.5)*70)+'%',scrub:.4,pin:true,snap:{snapTo:'labelsDirectional',inertia:false,duration:{min:.2,max:.5},delay:.05}}});
+  const tl=gsap.timeline({defaults:{ease:'power2.inOut'},scrollTrigger:{trigger:'#ch'+k,start:'top top',end:'+='+((n-.5)*70)+'%',scrub:.25,pin:true,snap:{snapTo:'labelsDirectional',inertia:false,duration:{min:.12,max:.3},delay:.02}}});
   gsap.set('#ct'+k,{opacity:1,y:0}); tl.addLabel('h',0);
   const all=[...[...Array(ex)].map((_,i)=>'#se'+k+'_'+i),'#sp'+k];
   let prev='#ct'+k;
-  all.forEach((id,i)=>{ const t=i+.9; tl.to(prev,{opacity:0,y:-24,duration:.2},t-.32).fromTo(id,{opacity:0,y:24},{opacity:1,y:0,duration:.22},t-.24).addLabel('e'+i,t); prev=id; });
+  all.forEach((id,i)=>{ const t=i+.9, s0=i?t-1:0; tl.to(prev,{opacity:0,y:-24,duration:.14},s0+.06).fromTo(id,{opacity:0,y:24},{opacity:1,y:0,duration:.18},s0+.12).addLabel('e'+i,t); prev=id; });
   tl.to({}, {duration:.4}).addLabel('end');
 }
 
