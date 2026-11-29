@@ -192,6 +192,10 @@ html.snap{scroll-snap-type:y proximity}
 .vcard .who{margin:0 0 12px!important;font-size:28px!important}
 
 .lite .cstage{min-height:0}
+/* 대목 악보: 확대·기울임 없이 칸 안에 전체 */
+.sframe{perspective:none;background:#fbf8f1;box-shadow:0 20px 40px -24px rgba(40,25,10,.45)}
+.sheet{position:relative;height:100%;display:flex;align-items:center;justify-content:center;box-shadow:none;transform:none!important;opacity:1!important}
+.sheet img{width:auto;max-width:100%;max-height:100%;object-fit:contain}
 /* 음반 다섯 줄: 폰에서 아래가 잘리지 않게 */
 .shelfS{justify-content:flex-start;padding:calc(env(safe-area-inset-top) + 58px) 20px calc(env(safe-area-inset-bottom) + 16px);overflow-y:auto}
 .shelfS h3{margin-bottom:10px}
@@ -230,7 +234,7 @@ Promise.all([fetch(R+'listen/app/data/index.json').then(r=>r.json()), fetch(R+'l
   if(ex&&ex.recs) ex.recs.forEach((r,i)=>RECS.push({key:String.fromCharCode(67+i),name:r.name,full:r.full,yt:r.yt,cover:r.cover,bt:r.bt,clips:r.clips,feel:r.feel,col:null}));
   build(s); });
 
-document.body.classList.add('lite');
+/* 파트별 고정 스크롤(원래 방식) */
 function build(s){ const e=EN[SID]||[L.short,'','','#e7d3b0']; document.title=L.short+' · 비교 듣기'; $('#ttop').textContent=L.short;
   const N=RECS.length; const NW=['','한','두','세','네','다섯','여섯','일곱','여덟'][N]||String(N);
   const intro=groups(L.intro.flatMap(sents),95).slice(0,4);
@@ -284,20 +288,16 @@ function deckHTML(st,k){ return `<section class="deck" id="dk${k}"><div class="d
 function anim(nI,nC,nO){ const LITE=document.body.classList.contains('lite');
   // 표지 + 소개 + 접사 + 음반 줄
   const tl=gsap.timeline({defaults:{ease:'power2.inOut'},scrollTrigger:{trigger:'#hero',start:'top top',end:'+='+((nI+4)*110)+'%',scrub:.8,pin:true,snap:{snapTo:'labelsDirectional',duration:{min:.25,max:.8},delay:.05,ease:'power2.inOut'}}});
-  const obj='#obj'; gsap.set(obj,{rotationX:58,rotationZ:-8,scale:.9,y:'6vh'});
-  gsap.to('#objw',{y:-10,duration:2.6,yoyo:true,repeat:-1,ease:'sine.inOut'});
+  const obj='#obj'; gsap.set(obj,{rotationX:58,rotationZ:-8,scale:.8,y:'6vh'});
   tl.addLabel('s0',0).to('#heroT',{y:'-22vh',opacity:0,duration:.8},0).to('#skip',{opacity:0,duration:.3},0)
-    .to(obj,{x:'26vw',y:'4vh',rotationX:18,rotationZ:-28,scale:.66,duration:1},0);
-  for(let i=0;i<nI;i++){ const t=i+1; if(i>0) tl.to('#st'+(i-1),{opacity:0,y:-30,duration:.2},t-.32); tl.fromTo('#st'+i,{opacity:0,y:30},{opacity:1,y:0,duration:.22},t-.24).addLabel('i'+i,t); if(i>0) tl.to(obj,{rotationZ:-28-i*25,duration:.8},t-.6); }
+    .to(obj,{rotationZ:-40,opacity:.35,duration:1},0);
+  for(let i=0;i<nI;i++){ const t=i+1; if(i>0) tl.to('#st'+(i-1),{opacity:0,y:-30,duration:.2},t-.32); tl.fromTo('#st'+i,{opacity:0,y:30},{opacity:1,y:0,duration:.22},t-.24).addLabel('i'+i,t); if(i>0) tl.to(obj,{rotationZ:-40-i*30,duration:.8},t-.6); }
   const m=nI+1; tl.to('#st'+(nI-1),{opacity:0,y:-50,duration:.35},m-.95)
-    .to(obj,{x:0,y:0,rotationX:0,rotationZ:-90,scale:6,duration:.9,ease:'power3.in'},m-.95)
-    .fromTo('#macro',{opacity:0,scale:1.15},{opacity:1,scale:1,duration:.4,ease:'power1.out'},m-.35).set(obj,{opacity:0},m)
-    .fromTo('#cap2',{opacity:0,letterSpacing:'.5em'},{opacity:1,letterSpacing:'0em',duration:.35},m-.2).addLabel('m',m+.1)
-    .to('#cap2',{opacity:0,duration:.25},m+.25).fromTo('#macro',{clipPath:'circle(110% at 50% 42%)'},{clipPath:'circle(27% at 50% 40%)',duration:.8},m+.25)
-    .fromTo('#cap3',{opacity:0,y:30},{opacity:1,y:0,duration:.4},m+.7).addLabel('c',m+1.15)
-    .to('#cap3',{opacity:0,duration:.3},m+1.25).to('#macro',{clipPath:'circle(0% at 50% 40%)',duration:.45,ease:'power2.in'},m+1.25)
-    .fromTo('#shelfS',{opacity:0},{opacity:1,duration:.3},m+1.55)
-    .fromTo('#shelfS .rrow',{x:'110vw'},{x:0,stagger:.12,duration:.6,ease:'power3.out'},m+1.6).addLabel('sh',m+2.5).to({}, {duration:.3});
+    .to(obj,{opacity:0,duration:.4},m-.9)
+    .fromTo('#cap3',{opacity:0,y:30},{opacity:1,y:0,duration:.4},m-.5).addLabel('c',m)
+    .to('#cap3',{opacity:0,duration:.3},m+.4)
+    .fromTo('#shelfS',{opacity:0},{opacity:1,duration:.3},m+.7)
+    .fromTo('#shelfS .rrow',{opacity:0,y:20},{opacity:1,y:0,stagger:.08,duration:.4},m+.75).addLabel('sh',m+1.5).to({}, {duration:.3});
   // 글 장면(평단, 마무리)
   if(LITE) return;
   textStage('#crit','cr',nC);
@@ -309,17 +309,15 @@ function textStage(sel,pre,n){ const tl=gsap.timeline({defaults:{ease:'power2.in
   tl.to({}, {duration:.4}); }
 function hlBox(st){ let x0=1e9,x1=-1,y0=1e9,y1=-1; (st.sys||[]).forEach(s=>s.bars.forEach(b=>{ if(b[0]>=st.rng[0]&&b[0]<=st.rng[1]){ x0=Math.min(x0,b[1]); x1=Math.max(x1,b[2]); y0=Math.min(y0,s.y0); y1=Math.max(y1,s.y0+s.h); } }));
   if(x1<0) return [0,0,st.W,st.H]; return [x0,y0,x1-x0,y1-y0]; }
-function chapter(k){ const st=L.steps[k], ex=document.querySelectorAll(`#ch${k} .sent:not(.pt)`).length, n=ex+2; const sheet='#sh'+k, fr=$('#sf'+k);
-  const geo=()=>{ const fw=fr.clientWidth, fh=fr.clientHeight, s0=fw/st.W, ih=st.H*s0; const [bx,by,bw,bh]=hlBox(st); const kk=Math.max(1,Math.min(fw*.96/(bw*s0), fh*.9/(bh*s0), 3.4));
-    return {fw,ih,y0:Math.max(0,(fh-ih)/2),tx:fw/2-(bx+bw/2)*s0*kk,ty:fh/2-(by+bh/2)*s0*kk,k:kk}; };
-  const tl=gsap.timeline({defaults:{ease:'power2.inOut'},scrollTrigger:{trigger:'#ch'+k,start:'top top',end:'+='+(n*70)+'%',scrub:.7,pin:true,invalidateOnRefresh:true,snap:{snapTo:'labelsDirectional',duration:{min:.2,max:.7},delay:.05}}});
-  tl.fromTo(sheet,{x:0,y:()=>geo().y0+40,scale:.92,rotationX:38,rotationZ:-4,opacity:0},{y:()=>geo().y0,scale:1,rotationX:12,rotationZ:-2,opacity:1,duration:.5},0)
-    .fromTo('#ct'+k,{opacity:0,y:40},{opacity:1,y:0,duration:.45},0).addLabel('h',.5);
+function chapter(k){ const ex=document.querySelectorAll(`#ch${k} .sent:not(.pt)`).length, n=ex+2;
+  const tl=gsap.timeline({defaults:{ease:'power2.inOut'},scrollTrigger:{trigger:'#ch'+k,start:'top top',end:'+='+(n*70)+'%',scrub:.4,pin:true,snap:{snapTo:'labelsDirectional',duration:{min:.2,max:.5},delay:.05}}});
+  tl.fromTo('#ct'+k,{opacity:0,y:24},{opacity:1,y:0,duration:.4},0).addLabel('h',.5);
   const all=[...[...Array(ex)].map((_,i)=>'#se'+k+'_'+i),'#sp'+k];
   let prev='#ct'+k;
-  all.forEach((id,i)=>{ const t=i+1.4; tl.to(prev,{opacity:0,y:-36,duration:.35},t-.55).fromTo(id,{opacity:0,y:40},{opacity:1,y:0,duration:.45},t-.45).addLabel('e'+i,t); prev=id; });
-  tl.to(sheet,{x:()=>geo().tx,y:()=>geo().ty,scale:()=>geo().k,rotationX:0,rotationZ:0,duration:all.length,ease:'power1.inOut'},.9).to({}, {duration:.4});
+  all.forEach((id,i)=>{ const t=i+1.4; tl.to(prev,{opacity:0,y:-24,duration:.2},t-.32).fromTo(id,{opacity:0,y:24},{opacity:1,y:0,duration:.22},t-.24).addLabel('e'+i,t); prev=id; });
+  tl.to({}, {duration:.4});
 }
+
 /* ---------- 색 ---------- */
 function coverColor(u){ return new Promise(res=>{ const im=new Image(); im.crossOrigin='anonymous'; im.onload=()=>{ try{ const c=document.createElement('canvas'); c.width=c.height=32; const g=c.getContext('2d'); g.drawImage(im,0,0,32,32); const d=g.getImageData(0,0,32,32).data; const bins={};
    for(let i=0;i<d.length;i+=4){ const r=d[i],gg=d[i+1],b=d[i+2]; const mx=Math.max(r,gg,b),mn=Math.min(r,gg,b); const v=mx/255, sat=mx?(mx-mn)/mx:0; if(v<.28||v>.96) continue; const key=(r>>5)+','+(gg>>5)+','+(b>>5); const o=bins[key]||(bins[key]={n:0,r:0,g:0,b:0,w:0}); o.n++; o.r+=r; o.g+=gg; o.b+=b; o.w+=.15+sat*sat*2; }
@@ -392,7 +390,7 @@ function wireNav(){ const N=L.steps.length;
   $('#tocSong').textContent=L.short+' · '+(L.title||'');
   $('#tocList').innerHTML=T.map(([id,t,n])=>`<li class="${n==='sub'?'sub':''}" data-id="${id}"><a href="#${id}">${n&&n!=='sub'?`<b>${n}</b>`:(n==='sub'?'':'<b>·</b>')}<span>${esc(t)}</span></a></li>`).join('');
   let cur='';
-  const spot=()=>{ const el=document.elementFromPoint(innerWidth/2, innerHeight*.45); const sec=el&&el.closest('section'); const id=sec?sec.id:'hero'; document.documentElement.classList.toggle('snap', id!=='hero'); if(id&&id!==cur){ cur=id; where(lab(id)||L.short); document.querySelectorAll('#tocList li').forEach(li=>li.classList.toggle('cur',li.dataset.id===id)); } };
+  const spot=()=>{ const el=document.elementFromPoint(innerWidth/2, innerHeight*.45); const sec=el&&el.closest('section'); const id=sec?sec.id:'hero'; if(id&&id!==cur){ cur=id; where(lab(id)||L.short); document.querySelectorAll('#tocList li').forEach(li=>li.classList.toggle('cur',li.dataset.id===id)); } };
   let tk=0; addEventListener('scroll',()=>{ if(tk) return; tk=requestAnimationFrame(()=>{ tk=0; spot(); }); },{passive:true}); setTimeout(spot,400);
   const goTo=id=>{ const el=document.getElementById(id); if(!el) return; const box=el.closest('.pin-spacer')||el; const y=box.getBoundingClientRect().top+scrollY; scrollTo({top:y+(id==='hero'?0:2),behavior:'instant'}); setTimeout(()=>{ ScrollTrigger.update(); spot(); },60); };
   const sheet=(el,on)=>{ el.classList.toggle('on',on); el.setAttribute('aria-hidden',on?'false':'true'); };
