@@ -162,6 +162,24 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;paddi
   .deck-in{max-width:820px}
   .og{grid-template-columns:repeat(4,1fr)}
 }
+
+/* 가벼운 모드: 글은 바로 보이게, 스크롤 고정·글 등장 움직임 없음 */
+.lite .stage{height:auto;overflow:visible;perspective:none;padding:calc(env(safe-area-inset-top) + 64px) 22px 44px}
+.lite .layer,.lite .st,.lite .tx,.lite .sent,.lite .ctop,.lite .ctit,.lite .cap3,.lite .hero-t{position:static;opacity:1!important;transform:none!important;pointer-events:auto;left:auto;right:auto;top:auto;bottom:auto}
+.lite .objw,.lite .macro,.lite .cap2,.lite .qm,.lite .ch-n,.lite .ovin,.lite .skip{display:none}
+.lite .hero-t{text-align:left;padding:2svh 0 8px}
+.lite .st p,.lite .tx p,.lite .sent p{font:400 19px/1.7 var(--kr);max-width:34em}
+.lite .st,.lite .tx,.lite .sent{margin-top:16px}
+.lite .tx h4,.lite .sent.pt h4{margin-top:8px}
+.lite .tx .who{font-size:30px;margin-top:22px}
+.lite .cap3 p{font:700 22px/1.4 var(--kr);margin:26px 0 0;text-align:left}
+.lite .shelfS{position:static;opacity:1;margin:26px -22px -44px;padding:30px 22px 34px;display:block}
+.lite .shelfS .rrow{transform:none!important}
+.lite .ctit h2{font-size:clamp(26px,7vw,40px)}
+.lite .sframe{position:static;height:auto;margin-top:22px;perspective:none;overflow:visible}
+.lite .sheet{position:static;transform:none!important;opacity:1!important}
+.lite .ostage .tx p{color:#f1ede6}
+.lite #crit .tx h4,.lite #outro .tx h4{display:none}.lite #crit .tx:first-of-type h4,.lite #outro .tx:first-of-type h4{display:block}
 </style>
 </head>
 <body>
@@ -192,6 +210,7 @@ Promise.all([fetch(R+'listen/app/data/index.json').then(r=>r.json()), fetch(R+'l
   if(ex&&ex.recs) ex.recs.forEach((r,i)=>RECS.push({key:String.fromCharCode(67+i),name:r.name,full:r.full,yt:r.yt,cover:r.cover,bt:r.bt,clips:r.clips,feel:r.feel,col:null}));
   build(s); });
 
+document.body.classList.add('lite');
 function build(s){ const e=EN[SID]||[L.short,'','','#e7d3b0']; document.title=L.short+' · 비교 듣기'; $('#ttop').textContent=L.short;
   const N=RECS.length; const NW=['','한','두','세','네','다섯','여섯','일곱','여덟'][N]||String(N);
   const intro=groups(L.intro.flatMap(sents),95).slice(0,4);
@@ -242,7 +261,7 @@ function deckHTML(st,k){ return `<section class="deck" id="dk${k}"><div class="d
    <div class="after lock" id="af${k}"><h4>들은 뒤</h4><p>${esc(st.after.join(' '))}</p><button class="open" data-k="${k}">먼저 읽기</button></div></div></section>`; }
 
 /* ---------- 움직임 ---------- */
-function anim(nI,nC,nO){
+function anim(nI,nC,nO){ if(document.body.classList.contains('lite')) return;
   // 표지 + 소개 + 접사 + 음반 줄
   const tl=gsap.timeline({defaults:{ease:'power2.inOut'},scrollTrigger:{trigger:'#hero',start:'top top',end:'+='+((nI+4)*75)+'%',scrub:.8,pin:true,snap:{snapTo:'labelsDirectional',duration:{min:.25,max:.8},delay:.05,ease:'power2.inOut'}}});
   const obj='#obj'; gsap.set(obj,{rotationX:58,rotationZ:-8,scale:.9,y:'6vh'});
