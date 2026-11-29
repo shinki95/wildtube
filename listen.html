@@ -16,7 +16,15 @@ html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:17px/1.6 var(--kr);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 .top{position:fixed;z-index:50;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 10px) 14px 8px;font:600 11px/1 var(--sys);letter-spacing:.16em;mix-blend-mode:difference;color:#fff;pointer-events:none}
-.top a{pointer-events:auto;text-decoration:none;min-height:36px;display:flex;align-items:center}
+.top a,.top button{pointer-events:auto;text-decoration:none;min-height:40px;display:flex;align-items:center;gap:6px;background:none;border:0;color:inherit;font:inherit;letter-spacing:inherit;padding:0;cursor:pointer}
+#ttop{font:600 12px/1.25 var(--sys);letter-spacing:.06em;text-align:right;max-width:62vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home{position:fixed;inset:0;z-index:80;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 18px) 20px calc(env(safe-area-inset-bottom) + 28px);transform:translateY(100%);transition:transform .45s cubic-bezier(.2,.8,.2,1);visibility:hidden}
+.home.on{transform:none;visibility:visible}
+.home .hh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.home .hh h2{font:600 34px/1.1 var(--serif);margin:0}
+.home .x{width:44px;height:44px;border-radius:50%;border:1px solid #cfc6b6;background:transparent;font:400 20px/1 var(--sys);color:var(--ink);cursor:pointer}
+.home .hs{font:14px/1.5 var(--sys);color:#7a7266;margin:0 0 18px}
+.home .og{margin-top:0}
 /* 장면 공통 */
 .stage{position:relative;height:100vh;height:100svh;overflow:hidden;perspective:1400px}
 .layer{position:absolute;pointer-events:none}
@@ -147,7 +155,8 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;paddi
 </style>
 </head>
 <body>
-<div class="top"><a href="#others">비교 듣기</a><span id="ttop"></span></div>
+<div class="top"><button id="homeBtn" aria-label="곡 목록 열기">☰ 곡 목록</button><span id="ttop"></span></div>
+<div class="home" id="home" aria-hidden="true"><div class="hh"><h2>비교 듣기</h2><button class="x" id="homeX" aria-label="닫기">✕</button></div><p class="hs">같은 곡, 여러 연주. 곡을 고르면 처음부터 들어요.</p><div class="og" id="homeList"></div></div>
 <main id="app"></main>
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
@@ -172,7 +181,7 @@ Promise.all([fetch(R+'listen/app/data/index.json').then(r=>r.json()), fetch(R+'l
   if(ex&&ex.recs) ex.recs.forEach((r,i)=>RECS.push({key:String.fromCharCode(67+i),name:r.name,full:r.full,yt:r.yt,cover:r.cover,bt:r.bt,clips:r.clips,feel:r.feel,col:null}));
   build(s); });
 
-function build(s){ const e=EN[SID]||[L.short,'','','#e7d3b0']; document.title=L.short+' · 비교 듣기'; $('#ttop').textContent=String(s.no).padStart(2,'0')+' / '+String(IDX.length).padStart(2,'0');
+function build(s){ const e=EN[SID]||[L.short,'','','#e7d3b0']; document.title=L.short+' · 비교 듣기'; $('#ttop').textContent=L.short;
   const N=RECS.length; const NW=['','한','두','세','네','다섯','여섯','일곱','여덟'][N]||String(N);
   const intro=groups(L.intro.flatMap(sents),95).slice(0,4);
   let h=`<section class="stage" id="hero">
@@ -201,9 +210,13 @@ function build(s){ const e=EN[SID]||[L.short,'','','#e7d3b0']; document.title=L.
    <section class="others" id="others"><h3>다른 곡</h3><div class="og">${IDX.map(x=>`<a class="oc ${x.id===SID?'cur':''}" href="?song=${x.id}"><div class="pair"><div style="background-image:url(${R+x.cA})"></div><div style="background-image:url(${R+x.cB})"></div></div><div class="t">${esc(x.short)}</div><div class="w">${esc(x.A)} · ${esc(x.B)}</div></a>`).join('')}</div>
    <p style="font:12px/1.5 var(--sys);color:#8b857a;margin-top:22px">${esc(L.credit||'')} · ${esc(L.note||'')}</p></section>`;
   $('#app').innerHTML=h;
+  $('#homeList').innerHTML=IDX.map(x=>`<a class="oc ${x.id===SID?'cur':''}" href="?song=${x.id}"><div class="pair"><div style="background-image:url(${R+x.cA})"></div><div style="background-image:url(${R+x.cB})"></div></div><div class="t">${esc(x.short)}</div><div class="w">${esc(x.A)} · ${esc(x.B)}</div></a>`).join('');
+  wireNav();
   RECS.forEach(r=>coverColor(R+r.cover).then(c=>{ if(!r.col) r.col=c; r.tint=c; document.querySelectorAll(`[data-k="${r.key}"]`).forEach(b=>b.style.background=r.col); document.querySelectorAll(`.sp[data-r="${r.key}"]`).forEach(b=>b.style.setProperty('--rc',r.col)); }));
   anim(intro.length, crit.length, outro.length);
   L.steps.forEach((st,k)=>wireDeck(k));
+  const io=new IntersectionObserver(es=>es.forEach(en=>{ if(en.isIntersecting){ const k=+en.target.id.slice(2); if(YTk!==k && !(P.playing && P.k!==null)) players(k,()=>{}); } }),{rootMargin:'400px 0px'});
+  L.steps.forEach((st,k)=>io.observe($('#dk'+k)));
   addEventListener('load',()=>ScrollTrigger.refresh());
 }
 function formBar(st){ if(!L.form||!L.total) return ''; const T=L.total; const segs=L.form.map(f=>`<div style="width:${(f[2]-f[1]+1)/T*100}%">${esc(f[0])}</div>`).join('');
@@ -267,6 +280,7 @@ const P={k:null,key:null,playing:false,t:0,raf:0}; let YTP={}, YTk=null, YTready
 function ytAPI(cb){ if(YTready) return cb(); YTq.push(cb); if(window._ytl) return; window._ytl=1; window.onYouTubeIframeAPIReady=()=>{ YTready=true; YTq.splice(0).forEach(f=>f()); }; const s=document.createElement('script'); s.src='https://www.youtube.com/iframe_api'; document.head.appendChild(s); }
 function players(k,cb){ if(YTk===k) return cb(); Object.values(YTP).forEach(p=>{ try{p.destroy();}catch(e){} }); YTP={}; document.querySelectorAll('.sleeve').forEach(s=>{ s.innerHTML=''; s.classList.remove('on'); });
   YTk=k; const sl=$('#sl'+k); sl.classList.add('on'); RECS.forEach(r=>{ const w=document.createElement('div'); w.id=`yw${k}_${r.key}`; const inner=document.createElement('div'); inner.id=`yp${k}_${r.key}`; w.appendChild(inner); sl.appendChild(w); });
+  const fw=document.getElementById(`yw${k}_${P.k===k&&P.key?P.key:'A'}`); if(fw) fw.classList.add('on');
   ytAPI(()=>{ RECS.forEach(r=>{ YTP[r.key]=new YT.Player(`yp${k}_${r.key}`,{width:'100%',height:'100%',videoId:r.yt,playerVars:{playsinline:1,rel:0,modestbranding:1,controls:1,start:Math.floor(r.clips[k][0])},events:{onReady:()=>{ YTP[r.key]._ok=true; if(P.wait===r.key){ P.wait=null; go(); } }}}); }); cb(); }); }
 const ok=key=>YTP[key]&&YTP[key]._ok;
 function rec(key){ return RECS.find(r=>r.key===key); }
@@ -287,7 +301,8 @@ function pick(k,key,btn,resume){ const r=rec(key); let tRel=0;
   $('#lb'+k).innerHTML=`<b>${r.key}</b><span>${esc(r.name)}</span>`; $('#arm'+k).classList.add('on'); $('#dd'+k).classList.remove('stop');
   document.querySelectorAll(`#dk${k} .sp`).forEach(b=>b.classList.toggle('on',b.dataset.r===key));
   $('#pb'+k).textContent='❚❚ 멈춤'; $('#nw'+k).innerHTML=`<b>${r.key} ${esc(r.name)}</b> · ${esc(r.full)}`;
-  players(k,()=>{ document.querySelectorAll(`#sl${k}>div`).forEach(w=>w.classList.toggle('on',w.id===`yw${k}_${key}`)); if(ok(key)) go(); else P.wait=key; }); loop(); }
+  players(k,()=>{ document.querySelectorAll(`#sl${k}>div`).forEach(w=>w.classList.toggle('on',w.id===`yw${k}_${key}`)); if(ok(key)) go(); else P.wait=key; }); loop();
+  clearTimeout(P.chk); P.chk=setTimeout(()=>{ if(P.k===k&&P.key===key&&P.playing){ let st=-1; try{ st=YTP[key].getPlayerState(); }catch(e){} if(st!==1&&st!==3){ $('#pb'+k).textContent='▶ 한 번 더 눌러 주세요'; P.playing=false; stopUI(k); $('#pb'+k).textContent='▶ 한 번 더 눌러 주세요'; } } },3500); }
 function go(){ const r=rec(P.key), c=r.clips[P.k]; try{ YTP[P.key].seekTo(c[0]+P.t,true); YTP[P.key].playVideo(); }catch(e){} }
 function pause(){ if(P.key&&ok(P.key)) try{YTP[P.key].pauseVideo();}catch(e){} P.playing=false; stopUI(P.k); draw(P.k); }
 function stopUI(k){ if(k===null) return; $('#arm'+k).classList.remove('on'); $('#dd'+k).classList.add('stop'); $('#pb'+k).textContent='▶ 이어 듣기'; }
@@ -307,6 +322,16 @@ function flyRecord(k,key,btn){ const r=rec(key); const src=(btn||document.queryS
   if(src.bottom<0||src.top>innerHeight) return; const f=document.createElement('div'); f.className='fly'; f.style.setProperty('--c',r.tint||r.col||'#6d5a44'); f.innerHTML='<i></i>'; document.body.appendChild(f);
   gsap.fromTo(f,{left:src.left,top:src.top,width:src.width,height:src.height,rotation:0,opacity:1},{left:dst.left,top:dst.top,width:dst.width,height:dst.height,rotation:200,duration:.7,ease:'power3.inOut',onComplete:()=>f.remove()});
   gsap.fromTo(`#dk${k} .rec2`,{scale:.86,opacity:.3},{scale:1,opacity:1,duration:.55,delay:.45,ease:'back.out(2)'}); }
+/* ---------- 위치 표시 · 곡 목록 ---------- */
+function where(t){ const el=$('#ttop'); if(el.textContent!==t) el.textContent=t; }
+function wireNav(){ const N=L.steps.length;
+  const mk=(sel,t)=>{ const el=$(sel); if(el) ScrollTrigger.create({trigger:el,start:'top 45%',end:'bottom 45%',onToggle:x=>{ if(x.isActive) where(t); }}); };
+  mk('#hero',L.short+' · 소개'); mk('#crit',L.short+' · 평단에서는');
+  L.steps.forEach((st,k)=>{ mk('#ch'+k,`대목 ${k+1}/${N} · ${st.t}`); mk('#dk'+k,`대목 ${k+1}/${N} · 듣기`); });
+  mk('#outro',L.short+' · 정리'); mk('#others','다른 곡');
+  const home=$('#home'), open=()=>{ home.classList.add('on'); home.setAttribute('aria-hidden','false'); }, close=()=>{ home.classList.remove('on'); home.setAttribute('aria-hidden','true'); };
+  $('#homeBtn').onclick=open; $('#homeX').onclick=close;
+  if(!qs.get('song')) open(); }
 </script>
 </body>
 </html>
