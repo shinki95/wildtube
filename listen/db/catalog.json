@@ -1200,6 +1200,39 @@
    "listen": "느린 중간 부분에서 약음기를 낀 트럼펫 선율의 음색과 빠르기."
   },
   {
+   "id": "haydn-trumpet-2",
+   "genre": "classical",
+   "composer": {
+    "en": "Haydn",
+    "ko": "하이든"
+   },
+   "work": {
+    "en": "Trumpet Concerto",
+    "ko": "트럼펫 협주곡"
+   },
+   "part": "2악장",
+   "performers": [
+    {
+     "name": "윈턴 마살리스",
+     "year": 1982,
+     "en": "Wynton Marsalis"
+    },
+    {
+     "name": "모리스 앙드레",
+     "year": 1968,
+     "en": "Maurice André"
+    }
+   ],
+   "tags": [
+    "협주곡",
+    "트럼펫"
+   ],
+   "lesson": "haydn-trumpet-2",
+   "short": "하이든 트럼펫 2악장",
+   "contrast": "고르고 곧은 걸음의 마살리스와, 머물렀다 따라잡으며 넓게 노래하는 앙드레.",
+   "listen": "트럼펫이 처음 주제를 부르는 곳과 가운데 먼 조로 넘어가는 대목의 걸음."
+  },
+  {
    "id": "haydn-trumpet-3",
    "genre": "classical",
    "composer": {
